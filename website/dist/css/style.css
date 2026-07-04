@@ -1,0 +1,216 @@
+body {
+  font-family: 'Inter', 'Segoe UI', sans-serif;
+  margin: 0;
+  background: #f4f4f4;
+  color: #222;
+  line-height: 1.6;
+}
+
+code {
+  background: #f0f0f0;
+  padding: 0.1em 0.3em;
+  border-radius: 4px;
+  font-family: monospace;
+}
+
+.badge {
+  color: white;
+  font-size: 20px;
+  padding: 0;
+}
+
+.btn {
+  display: inline-block;
+  margin-top: 1rem;
+  padding: 0.75rem 1.5rem;
+  background: #4588c0;
+  color: white;
+  text-decoration: none;
+  font-weight: bold;
+  border-radius: 4px;
+}
+
+.center-section {
+  text-align: center;
+}
+
+.center-section h3 {
+  margin: 0
+}
+
+.container {
+  max-width: 1100px;
+  margin: 0.8rem auto;
+}
+
+.docs-container {
+  max-width: none;
+  width: 100%;
+  margin: 0;
+  padding: 0 0 2.5rem;
+}
+
+.docs-container h1 {
+  font-size: 1.75em;
+  font-weight: 600;
+  border-bottom: 1px solid #ddd;
+  margin: 0;
+  scroll-margin-top: 100px;
+}
+
+.docs-container h1:not(:first-child) {
+  margin-top: 1.5em;
+}
+
+.docs-container h2 {
+  font-weight: 500;
+  border-bottom: 1px solid #ddd;
+}
+
+.image-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  max-width: 100%;
+  padding: 1.2rem 0;
+  gap: 1rem;
+}
+
+.info-section {
+  width: 650px;
+  margin: 0 auto;
+  padding: 0rem;
+}
+
+.info-section h2 {
+  margin: 0.2em 0 0 0
+}
+
+.info-section ul, p {
+  margin: 0.5rem 0 0 0
+}
+
+.layout {
+  display: grid;
+  grid-template-columns: 200px 1fr 160px; /* TOC | MAIN | Ad */
+  column-gap: 1.5rem;
+  align-items: start;
+  /* push content below fixed topbar */
+  margin-top: 50px;
+  padding: 0 1rem;
+}
+
+.layout.toc-collapsed {
+  grid-template-columns: 0 1fr 160px;
+}
+.layout.toc-collapsed .toc {
+  width: 0;
+  overflow: hidden;
+}
+
+.logo {
+  border: 2px solid black;
+}
+
+.nav-container {
+  display: flex;
+  align-items: center;
+  justify-content: right;
+  margin: 0.15em 2rem 0 1rem;
+}
+
+.nav-links {
+  list-style: none;
+  display: flex;
+  gap: 1rem;
+  margin: 0;
+  padding: 0;
+}
+
+.nav-links li a {
+  color: #fff;
+  text-decoration: none;
+  font-weight: 500;
+}
+
+.thumbnail {
+  max-width: 100%;
+  border-radius: 6px;
+  border: 1px solid #aaa;
+  box-shadow: 0 0 6px rgba(0, 0, 0, 0.2);
+  cursor: pointer;
+}
+
+.rightad {
+  position: sticky;   /* was fixed */
+  top: 50px;
+  right: auto;        /* handled by grid */
+  z-index: 1;         /* lower than topbar */
+  background: transparent;
+}
+
+/* Responsive: hide side columns on narrower screens */
+@media (max-width: 900px) {
+  .layout {
+    grid-template-columns: 2fr 160px; /* MAIN only */
+  }
+  .toc {
+    display: none;
+  }
+}
+
+.toc {
+  position: sticky;  /* was fixed */
+  top: 50px;         /* aligns with .topbar height */
+  left: auto;        /* no longer needed */
+  width: 200px;      /* match grid col */
+  padding-left: 0;   /* optional: cleaner */
+}
+
+.toc h1 {
+  font-size: 1.75em;
+  font-weight: 600;
+  border-bottom: 1px solid #ddd;
+  margin-top: 0rem;
+}
+
+.toc ul {
+  list-style: none;
+  padding-left: 1rem;
+  margin: 0;
+}
+
+.toc li {
+  margin-bottom: 0.4rem;
+}
+
+.toc a {
+  text-decoration: none;
+  color: #0055aa;
+}
+
+.toc a:hover {
+  text-decoration: underline;
+}
+
+.topbar {
+  background: #000;
+  color: #fff;
+  padding: 7px 0 7px 5px;
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  z-index: 1000;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.3);
+  height: 30px;
+}
+
+.var {
+  font-weight: bold;
+  color: #0055aa;
+}
+
+.version {
+  padding-left: 0.75em;
+}

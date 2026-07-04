@@ -1,0 +1,568 @@
+﻿<Application x:Class="EQLogParser.App"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:fa="http://schemas.fontawesome.com/icons/"
+             xmlns:syncfusion="http://schemas.syncfusion.com/wpf"
+  xmlns:theme="clr-namespace:Microsoft.Windows.Themes;assembly=PresentationFramework.Aero2">
+  <Application.Resources>
+    <BooleanToVisibilityConverter x:Key="BooleanToVisibilityConverter" />
+    <Style x:Key="EQIconStyle" TargetType="fa:ImageAwesome">
+      <Setter Property="Foreground" Value="{DynamicResource EQMenuIconBrush}" />
+      <Setter Property="Height" Value="{DynamicResource EQContentSize}"/>
+      <Setter Property="Width" Value="{DynamicResource EQContentSize}" />
+      <Setter Property="HorizontalAlignment" Value="Center" />
+    </Style>
+
+    <Style x:Key="EQTitleStyle" TargetType="Label">
+      <Setter Property="Background" Value="{x:Null}" />
+      <Setter Property="Foreground" Value="{DynamicResource EQMenuIconBrush}" />
+      <Setter Property="FontSize" Value="{DynamicResource EQTitleSize}" />
+      <Setter Property="FontWeight" Value="DemiBold" />
+      <Setter Property="Margin" Value="0,0,0,0" />
+    </Style>
+
+    <Style x:Key="EQStatusStyle" TargetType="Label">
+      <Setter Property="Background" Value="{x:Null}" />
+      <Setter Property="Foreground" Value="{DynamicResource ContentForeground}" />
+      <Setter Property="FontSize" Value="{DynamicResource EQContentSize}" />
+      <Setter Property="FontWeight" Value="DemiBold" />
+      <Setter Property="FontStyle" Value="Italic" />
+      <Setter Property="Margin" Value="0,0,0,0" />
+    </Style>
+
+    <Style x:Key="EQExpanderCellStyle" TargetType="syncfusion:TreeGridExpanderCell">
+      <Setter Property="FontSize" Value="{DynamicResource EQContentSize}" />
+      <Setter Property="CurrentCellBorderThickness" Value="0" />
+      <Setter Property="BorderThickness">
+        <Setter.Value>
+          <Thickness Left="0" Top="0" Right="0" Bottom="1"></Thickness>
+        </Setter.Value>
+      </Setter>
+      <Setter Property="BorderBrush" Value="{DynamicResource BorderAlt}" />
+    </Style>
+
+    <DataTemplate x:Key="TextOverlayFileTemplate">
+      <Grid>
+        <StackPanel Orientation="Horizontal">
+          <fa:ImageAwesome Margin="0" Height="15" Width="15" HorizontalAlignment="Center" Foreground="{DynamicResource Border}" Icon="Solid_Font">
+            <fa:ImageAwesome.LayoutTransform>
+              <ScaleTransform ScaleX="{DynamicResource EQCheckBoxScale}" ScaleY="{DynamicResource EQCheckBoxScale}"/>
+            </fa:ImageAwesome.LayoutTransform>
+          </fa:ImageAwesome>
+          <TextBlock Margin="5,0,0,0" Padding="0" VerticalAlignment="Center" Text="{Binding Content}" FontStyle="Normal" FontWeight="DemiBold" />
+        </StackPanel>
+      </Grid>
+    </DataTemplate>
+
+    <DataTemplate x:Key="TimerOverlayFileTemplate">
+      <Grid>
+        <StackPanel Orientation="Horizontal">
+          <fa:ImageAwesome Margin="0" Height="15" Width="15" HorizontalAlignment="Center" Foreground="{DynamicResource Border}" Icon="Solid_Clock">
+            <fa:ImageAwesome.LayoutTransform>
+              <ScaleTransform ScaleX="{DynamicResource EQCheckBoxScale}" ScaleY="{DynamicResource EQCheckBoxScale}"/>
+            </fa:ImageAwesome.LayoutTransform>
+          </fa:ImageAwesome>
+          <TextBlock Margin="5,0,0,0" Padding="0" VerticalAlignment="Center" Text="{Binding Content}" FontStyle="Normal" FontWeight="DemiBold" />
+        </StackPanel>
+      </Grid>
+    </DataTemplate>
+
+    <ToolTip x:Key="AdpsHideMineToolTipTemplate">
+      <TextBlock Text="Include spells that only have a message that the player sees.&#x0a;Meaning there is no 'lands on other' message if the spell is cast on someone else. Turning this off makes&#x0a;it easier to compare spell that players have in common."
+        FontSize="{DynamicResource EQContentSize}" Foreground="{DynamicResource PrimaryColor}" />
+    </ToolTip>
+
+    <ToolTip x:Key="RecentTriggerTipTemplate">
+      <TextBlock Text="This Trigger have been recently updated via Import/Merge"
+        FontSize="{DynamicResource EQContentSize}" Foreground="{DynamicResource PrimaryColor}" />
+    </ToolTip>
+
+    <ToolTip x:Key="TriggerMissingMediaTipTemplate">
+      <TextBlock Text="This Trigger has been imported successfully but may be missing a related wav/media file"
+        FontSize="{DynamicResource EQContentSize}" Foreground="{DynamicResource PrimaryColor}" />
+    </ToolTip>
+
+    <ToolTip x:Key="RecentFolderTipTemplate">
+      <TextBlock Text="Triggers in this Folder have been recently updated via Import/Merge"
+        FontSize="{DynamicResource EQContentSize}" Foreground="{DynamicResource PrimaryColor}" />
+    </ToolTip>
+
+    <ToolTip x:Key="RecentFolderMissingMediaTipTemplate">
+      <TextBlock Text="Triggers in this Folder may have been imported without associated wav/media files"
+        FontSize="{DynamicResource EQContentSize}" Foreground="{DynamicResource PrimaryColor}" />
+    </ToolTip>
+
+    <DataTemplate x:Key="TriggerFileTemplate">
+      <Grid>
+        <StackPanel Orientation="Horizontal">
+          <CheckBox x:Name="CheckBox" Margin="0" FocusVisualStyle="{x:Null}" IsChecked="{Binding IsChecked, Mode=TwoWay}">
+            <CheckBox.LayoutTransform>
+              <ScaleTransform ScaleX="{DynamicResource EQCheckBoxScale}" ScaleY="{DynamicResource EQCheckBoxScale}"/>
+            </CheckBox.LayoutTransform>
+          </CheckBox>
+          <fa:ImageAwesome Margin="5,0,0,0" Height="16" Width="16" HorizontalAlignment="Center" Foreground="{DynamicResource Border}" Icon="Regular_FileAudio">
+            <fa:ImageAwesome.LayoutTransform>
+              <ScaleTransform ScaleX="{DynamicResource EQCheckBoxScale}" ScaleY="{DynamicResource EQCheckBoxScale}"/>
+            </fa:ImageAwesome.LayoutTransform>
+          </fa:ImageAwesome>
+          <TextBlock Margin="5,0,0,0" VerticalAlignment="Center" Text="{Binding Content}">
+            <TextBlock.Style>
+              <Style TargetType="TextBlock">
+                <Style.Triggers>
+                  <DataTrigger Binding="{Binding IsChecked}" Value="True">
+                    <Setter Property="FontStyle" Value="Normal"/>
+                    <Setter Property="FontWeight" Value="DemiBold" />
+                  </DataTrigger>
+                  <DataTrigger Binding="{Binding IsChecked}" Value="False">
+                    <Setter Property="FontStyle" Value="Italic"/>
+                    <Setter Property="FontWeight" Value="Normal" />
+                  </DataTrigger>
+                  <DataTrigger Binding="{Binding IsRecentlyMerged}" Value="True">
+                    <Setter Property="Foreground" Value="{DynamicResource EQGoodForegroundBrush}"/>
+                    <Setter Property="ToolTip" Value="{StaticResource RecentTriggerTipTemplate}"/>
+                  </DataTrigger>
+                  <DataTrigger Binding="{Binding HasMissingMedia}" Value="True">
+                    <Setter Property="Foreground" Value="{DynamicResource EQWarnForegroundBrush}"/>
+                    <Setter Property="ToolTip" Value="{StaticResource TriggerMissingMediaTipTemplate}"/>
+                  </DataTrigger>
+                </Style.Triggers>
+              </Style>
+            </TextBlock.Style>
+          </TextBlock>
+        </StackPanel>
+      </Grid>
+    </DataTemplate>
+
+    <DataTemplate x:Key="TriggerNodeTemplate">
+      <Grid>
+        <StackPanel Orientation="Horizontal">
+          <CheckBox x:Name="CheckBox" Margin="0" FocusVisualStyle="{x:Null}" IsChecked="{Binding IsChecked, Mode=TwoWay}">
+            <CheckBox.LayoutTransform>
+              <ScaleTransform ScaleX="{DynamicResource EQCheckBoxScale}" ScaleY="{DynamicResource EQCheckBoxScale}"/>
+            </CheckBox.LayoutTransform>
+          </CheckBox>
+          <fa:ImageAwesome Margin="5,0,0,0" Height="16" Width="16" HorizontalAlignment="Center" Foreground="{DynamicResource Border}">
+            <fa:ImageAwesome.LayoutTransform>
+              <ScaleTransform ScaleX="{DynamicResource EQCheckBoxScale}" ScaleY="{DynamicResource EQCheckBoxScale}"/>
+            </fa:ImageAwesome.LayoutTransform>
+            <fa:ImageAwesome.Style>
+              <Style TargetType="fa:ImageAwesome">
+                <Style.Triggers>
+                  <DataTrigger Binding="{Binding IsExpanded}" Value="True">
+                    <Setter Property="Icon" Value="Solid_FolderOpen"/>
+                  </DataTrigger>
+                  <DataTrigger Binding="{Binding IsExpanded}" Value="False">
+                    <Setter Property="Icon" Value="Solid_Folder"/>
+                  </DataTrigger>
+                </Style.Triggers>
+              </Style>
+            </fa:ImageAwesome.Style>
+          </fa:ImageAwesome>
+          <TextBlock Margin="5,0,0,0" VerticalAlignment="Center" Text="{Binding Content}">
+            <TextBlock.Style>
+              <Style TargetType="TextBlock">
+                <Style.Triggers>
+                  <DataTrigger Binding="{Binding IsRecentlyMerged}" Value="True">
+                    <Setter Property="Foreground" Value="{DynamicResource EQGoodForegroundBrush}"/>
+                    <Setter Property="ToolTip" Value="{StaticResource RecentFolderTipTemplate}"/>
+                  </DataTrigger>
+                  <DataTrigger Binding="{Binding HasMissingMedia}" Value="True">
+                    <Setter Property="Foreground" Value="{DynamicResource EQWarnForegroundBrush}"/>
+                    <Setter Property="ToolTip" Value="{StaticResource RecentFolderMissingMediaTipTemplate}"/>
+                  </DataTrigger>
+                </Style.Triggers>
+              </Style>
+            </TextBlock.Style>
+          </TextBlock>
+        </StackPanel>
+      </Grid>
+    </DataTemplate>
+
+    <DataTemplate x:Key="OverlayNodeTemplate">
+      <Grid>
+        <StackPanel Orientation="Horizontal">
+          <fa:ImageAwesome Margin="5,0,0,0" Height="16" Width="16" HorizontalAlignment="Center" Foreground="{DynamicResource Border}">
+            <fa:ImageAwesome.LayoutTransform>
+              <ScaleTransform ScaleX="{DynamicResource EQCheckBoxScale}" ScaleY="{DynamicResource EQCheckBoxScale}"/>
+            </fa:ImageAwesome.LayoutTransform>
+            <fa:ImageAwesome.Style>
+              <Style TargetType="fa:ImageAwesome">
+                <Style.Triggers>
+                  <DataTrigger Binding="{Binding IsExpanded}" Value="True">
+                    <Setter Property="Icon" Value="Solid_FolderOpen"/>
+                  </DataTrigger>
+                  <DataTrigger Binding="{Binding IsExpanded}" Value="False">
+                    <Setter Property="Icon" Value="Solid_Folder"/>
+                  </DataTrigger>
+                </Style.Triggers>
+              </Style>
+            </fa:ImageAwesome.Style>
+          </fa:ImageAwesome>
+          <TextBlock Margin="5,0,0,0" VerticalAlignment="Center" Text="{Binding Content}" />
+        </StackPanel>
+      </Grid>
+    </DataTemplate>
+
+    <ControlTemplate x:Key="CustomCheckBoxTemplate" TargetType="CheckBox">
+      <StackPanel Orientation="Horizontal">
+        <CheckBox Margin="0,2,0,0"
+                  FocusVisualStyle="{x:Null}"
+                  IsChecked="{Binding RelativeSource={RelativeSource TemplatedParent}, Path=IsChecked, Mode=TwoWay}"
+                  IsEnabled="{Binding RelativeSource={RelativeSource TemplatedParent}, Path=IsEnabled, Mode=TwoWay}"
+                  Checked="DoNothing" Unchecked="DoNothing"
+                  VerticalContentAlignment="Stretch">
+          <CheckBox.LayoutTransform>
+            <ScaleTransform ScaleX="{DynamicResource EQCheckBoxScale}" ScaleY="{DynamicResource EQCheckBoxScale}"/>
+          </CheckBox.LayoutTransform>
+        </CheckBox>
+        <Label Content="{Binding RelativeSource={RelativeSource TemplatedParent}, Path=Content, Mode=TwoWay}" 
+               VerticalContentAlignment="Center"/>
+      </StackPanel>
+    </ControlTemplate>
+
+    <ControlTemplate x:Key="CustomDamageMeterCheckBoxTemplate" TargetType="CheckBox">
+      <StackPanel Orientation="Horizontal">
+        <CheckBox Margin="0,2,0,0"
+                  FocusVisualStyle="{x:Null}"
+                  IsChecked="{Binding RelativeSource={RelativeSource TemplatedParent}, Path=IsChecked, Mode=TwoWay}"
+                  IsEnabled="{Binding RelativeSource={RelativeSource TemplatedParent}, Path=IsEnabled, Mode=TwoWay}"
+                  Checked="DoNothing" Unchecked="DoNothing"
+                  VerticalContentAlignment="Stretch">
+          <CheckBox.LayoutTransform>
+            <ScaleTransform ScaleX="{DynamicResource EQCheckBoxScale}" ScaleY="{DynamicResource EQCheckBoxScale}"/>
+          </CheckBox.LayoutTransform>
+        </CheckBox>
+        <Label Content="{Binding RelativeSource={RelativeSource TemplatedParent}, Path=Content, Mode=TwoWay}" 
+               VerticalContentAlignment="Center" Foreground="{DynamicResource EQDamageMeterCheckBoxForeground}"/>
+      </StackPanel>
+    </ControlTemplate>
+
+    <DataTemplate x:Key="CurrencyTemplate">
+      <fa:ImageAwesome x:Name="cellIcon" Height="{DynamicResource EQContentSize}" Width="{DynamicResource EQContentSize}" HorizontalAlignment="Center" Icon="Solid_MoneyBillWave" Foreground="#73b15d" />
+    </DataTemplate>
+    <DataTemplate x:Key="QuantityTemplate">
+      <TextBlock Text="{Binding Record.Quantity}" HorizontalAlignment="Center" VerticalAlignment="Center"></TextBlock>
+    </DataTemplate>
+
+    <DataTemplate x:Key="TemplateToolTip">
+      <TextBlock FontSize="{DynamicResource EQContentSize}" Text="{Binding TooltipText}" />
+    </DataTemplate>
+
+    <DataTemplate x:Key="HeaderImprovedTauntToolTip">
+      <TextBlock FontSize="{DynamicResource EQContentSize}" Foreground="{DynamicResource PrimaryForeground}" Text="Improved Taunts can not Fail" />
+    </DataTemplate>
+    <DataTemplate x:Key="HeaderFailedTauntToolTip">
+      <TextBlock FontSize="{DynamicResource EQContentSize}" Foreground="{DynamicResource PrimaryForeground}" Text="Number of Failed Taunts" />
+    </DataTemplate>
+    <DataTemplate x:Key="HeaderSpecialTemplateToolTip">
+      <TextBlock FontSize="{DynamicResource EQContentSize}" Foreground="{DynamicResource PrimaryForeground}" Text="6 = Staunch, 7 = Intensity, D = Dragon Glyph, G = Destruction Glyph, M = Mana Burn, L = Life Burn, S = Arcane Secrets" />
+    </DataTemplate>
+    <DataTemplate x:Key="HeaderBestSecondTemplateToolTip">
+      <TextBlock FontSize="{DynamicResource EQContentSize}" Foreground="{DynamicResource PrimaryForeground}" Text="Max Amount of Damage done in a single Second." />
+    </DataTemplate>
+    <DataTemplate x:Key="HeaderSpellCountsTemplateToolTip">
+      <TextBlock FontSize="{DynamicResource EQContentSize}" Foreground="{DynamicResource PrimaryForeground}" Text="Cast Count (# Interrupted)" />
+    </DataTemplate>
+    <DataTemplate x:Key="HeaderTotalTemplateToolTip">
+      <TextBlock FontSize="{DynamicResource EQContentSize}" Foreground="{DynamicResource PrimaryForeground}" Text="Percent of Total (raid total)" />
+    </DataTemplate>
+    <DataTemplate x:Key="HeaderOverHealTemplateToolTip">
+      <TextBlock FontSize="{DynamicResource EQContentSize}" Foreground="{DynamicResource PrimaryForeground}" Text="Amount of Healing in Excess of what could be Healed" />
+    </DataTemplate>
+    <DataTemplate x:Key="PotentialHealTemplateToolTip">
+      <TextBlock FontSize="{DynamicResource EQContentSize}" Foreground="{DynamicResource PrimaryForeground}" Text="Amount of Healing which could have been applied. (Healed + Over Healed)" />
+    </DataTemplate>
+    <DataTemplate x:Key="HeaderDPSTemplateToolTip">
+      <TextBlock FontSize="{DynamicResource EQContentSize}" Foreground="{DynamicResource PrimaryForeground}" Text="Damage/Second based on Player Time" />
+    </DataTemplate>
+    <DataTemplate x:Key="HeaderSDPSTemplateToolTip">
+      <TextBlock FontSize="{DynamicResource EQContentSize}" Foreground="{DynamicResource PrimaryForeground}" Text="Scaled Damage/Second based on Total Time (raid time)" />
+    </DataTemplate>
+    <DataTemplate x:Key="HeaderHPSTemplateToolTip">
+      <TextBlock FontSize="{DynamicResource EQContentSize}" Foreground="{DynamicResource PrimaryForeground}" Text="Healing/Second based on Player Time" />
+    </DataTemplate>
+    <DataTemplate x:Key="HeaderPHPSTemplateToolTip">
+      <TextBlock FontSize="{DynamicResource EQContentSize}" Foreground="{DynamicResource PrimaryForeground}" Text="Potential Healing/Second based on Player Time" />
+    </DataTemplate>
+    <DataTemplate x:Key="HeaderSHPSTemplateToolTip">
+      <TextBlock FontSize="{DynamicResource EQContentSize}" Foreground="{DynamicResource PrimaryForeground}" Text="Scaled Healing/Second based on Total Time (raid time)" />
+    </DataTemplate>
+    <DataTemplate x:Key="HeaderMeleeAccRateTemplateToolTip">
+      <TextBlock FontSize="{DynamicResource EQContentSize}" Foreground="{DynamicResource PrimaryForeground}" Text="Percent of Hits that were not Misses" />
+    </DataTemplate>
+    <DataTemplate x:Key="HeaderMeleeHitRateTemplateToolTip">
+      <TextBlock FontSize="{DynamicResource EQContentSize}" Foreground="{DynamicResource PrimaryForeground}" Text="Percent of Hits that were not Blocked, Dodged, Misses, or Parried" />
+    </DataTemplate>
+    <DataTemplate x:Key="HeaderMeleeAttemptsTemplateToolTip">
+      <TextBlock FontSize="{DynamicResource EQContentSize}" Foreground="{DynamicResource PrimaryForeground}" Text="Number of Melee Attempts to Hit the Player" />
+    </DataTemplate>
+    <DataTemplate x:Key="HeaderMeleeUndefendedTemplateToolTip">
+      <TextBlock FontSize="{DynamicResource EQContentSize}" Foreground="{DynamicResource PrimaryForeground}" Text="Number of Melee Hits minus Strikethrough " />
+    </DataTemplate>
+    <DataTemplate x:Key="HeaderOverHealPercentTemplateToolTip">
+      <TextBlock FontSize="{DynamicResource EQContentSize}" Foreground="{DynamicResource PrimaryForeground}" Text="Percent of Healing in Excess of what could be Healed" />
+    </DataTemplate>
+    <DataTemplate x:Key="HeaderRampageTemplateToolTip">
+      <TextBlock FontSize="{DynamicResource EQContentSize}" Foreground="{DynamicResource PrimaryForeground}" Text="Percent of Melee hits received which were from Rampage" />
+    </DataTemplate>
+    <DataTemplate x:Key="HeaderAvgNonTwincastTemplateToolTip">
+      <TextBlock FontSize="{DynamicResource EQContentSize}" Foreground="{DynamicResource PrimaryForeground}" Text="Average Damage for all Hits that were not a Twincast" />
+    </DataTemplate>
+    <DataTemplate x:Key="HeaderAvgNonTwincastCritTemplateToolTip">
+      <TextBlock FontSize="{DynamicResource EQContentSize}" Foreground="{DynamicResource PrimaryForeground}" Text="Average Crit Damage for all Hits that were not a Twincast" />
+    </DataTemplate>
+    <DataTemplate x:Key="HeaderAvgNonTwincastLuckyTemplateToolTip">
+      <TextBlock FontSize="{DynamicResource EQContentSize}" Foreground="{DynamicResource PrimaryForeground}" Text="Average Lucky Damage for all Hits that were not a Twincast" />
+    </DataTemplate>
+
+    <!-- This is the default focus visual style for all controls. It is used when a control does not have its own FocusVisualStyle defined. -->
+    <Style x:Key="FocusVisual">
+      <Setter Property="Control.Template">
+        <Setter.Value>
+          <ControlTemplate>
+            <Rectangle Margin="2" StrokeDashArray="1 2" Stroke="{DynamicResource {x:Static SystemColors.ControlTextBrushKey}}" SnapsToDevicePixels="true" StrokeThickness="1"/>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+    <SolidColorBrush x:Key="TextBox.Static.Background" Color="#FFFFFFFF"/>
+    <Style x:Key="ComboBoxEditableTextBox" TargetType="{x:Type TextBox}">
+      <Setter Property="OverridesDefaultStyle" Value="true"/>
+      <Setter Property="AllowDrop" Value="true"/>
+      <Setter Property="MinWidth" Value="0"/>
+      <Setter Property="MinHeight" Value="0"/>
+      <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+      <Setter Property="ScrollViewer.PanningMode" Value="VerticalFirst"/>
+      <Setter Property="Stylus.IsFlicksEnabled" Value="False"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="{x:Type TextBox}">
+            <ScrollViewer x:Name="PART_ContentHost" Background="Transparent" Focusable="false" HorizontalScrollBarVisibility="Hidden" VerticalScrollBarVisibility="Hidden"/>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+    <LinearGradientBrush x:Key="ComboBox.Static.Background" EndPoint="0,1" StartPoint="0,0">
+      <GradientStop Color="#bbb" Offset="0.0"/>
+      <GradientStop Color="#bbb" Offset="1.0"/>
+    </LinearGradientBrush>
+    <SolidColorBrush x:Key="ComboBox.Static.Border" Color="#FFACACAC"/>
+    <SolidColorBrush x:Key="ComboBox.Static.Glyph" Color="#FF606060"/>
+    <SolidColorBrush x:Key="ComboBox.Static.Editable.Background" Color="#FFFFFFFF"/>
+    <SolidColorBrush x:Key="ComboBox.Static.Editable.Border" Color="#FFABADB3"/>
+    <SolidColorBrush x:Key="ComboBox.Static.Editable.Button.Background" Color="Transparent"/>
+    <SolidColorBrush x:Key="ComboBox.Static.Editable.Button.Border" Color="Transparent"/>
+    <SolidColorBrush x:Key="ComboBox.MouseOver.Glyph" Color="#FF000000"/>
+    <SolidColorBrush x:Key="ComboBox.MouseOver.Editable.Background" Color="#FFFFFFFF"/>
+    <SolidColorBrush x:Key="ComboBox.Pressed.Glyph" Color="#FF000000"/>
+    <SolidColorBrush x:Key="ComboBox.Pressed.Editable.Background" Color="#FFFFFFFF"/>
+    <SolidColorBrush x:Key="ComboBox.Disabled.Background" Color="#FFF0F0F0"/>
+    <SolidColorBrush x:Key="ComboBox.Disabled.Border" Color="#FFD9D9D9"/>
+    <SolidColorBrush x:Key="ComboBox.Disabled.Glyph" Color="#FFBFBFBF"/>
+    <SolidColorBrush x:Key="ComboBox.Disabled.Editable.Background" Color="#FFFFFFFF"/>
+    <SolidColorBrush x:Key="ComboBox.Disabled.Editable.Border" Color="#FFBFBFBF"/>
+    <SolidColorBrush x:Key="ComboBox.Disabled.Editable.Button.Background" Color="Transparent"/>
+    <SolidColorBrush x:Key="ComboBox.Disabled.Editable.Button.Border" Color="Transparent"/>
+    <Style x:Key="ComboBoxToggleButton" TargetType="{x:Type ToggleButton}">
+      <Setter Property="OverridesDefaultStyle" Value="true"/>
+      <Setter Property="IsTabStop" Value="false"/>
+      <Setter Property="Focusable" Value="false"/>
+      <Setter Property="ClickMode" Value="Press"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="{x:Type ToggleButton}">
+            <Border x:Name="templateRoot" Background="{StaticResource ComboBox.Static.Background}" BorderBrush="{StaticResource ComboBox.Static.Border}" BorderThickness="{TemplateBinding BorderThickness}" SnapsToDevicePixels="true">
+              <Border x:Name="splitBorder" BorderBrush="Transparent" BorderThickness="1" HorizontalAlignment="Right" Margin="0" SnapsToDevicePixels="true" Width="{DynamicResource {x:Static SystemParameters.VerticalScrollBarWidthKey}}">
+                <Path x:Name="arrow" Data="F1 M 0,0 L 2.667,2.66665 L 5.3334,0 L 5.3334,-1.78168 L 2.6667,0.88501 L0,-1.78168 L0,0 Z" Fill="{StaticResource ComboBox.Static.Glyph}" HorizontalAlignment="Center" Margin="0" VerticalAlignment="Center"/>
+              </Border>
+            </Border>
+            <ControlTemplate.Triggers>
+              <MultiDataTrigger>
+                <MultiDataTrigger.Conditions>
+                  <Condition Binding="{Binding IsEditable, RelativeSource={RelativeSource AncestorType={x:Type ComboBox}}}" Value="true"/>
+                  <Condition Binding="{Binding IsMouseOver, RelativeSource={RelativeSource Mode=Self}}" Value="false"/>
+                  <Condition Binding="{Binding IsPressed, RelativeSource={RelativeSource Mode=Self}}" Value="false"/>
+                  <Condition Binding="{Binding IsEnabled, RelativeSource={RelativeSource Mode=Self}}" Value="true"/>
+                </MultiDataTrigger.Conditions>
+                <Setter Property="Background" TargetName="templateRoot" Value="{StaticResource ComboBox.Static.Editable.Background}"/>
+                <Setter Property="BorderBrush" TargetName="templateRoot" Value="{StaticResource ComboBox.Static.Editable.Border}"/>
+                <Setter Property="Background" TargetName="splitBorder" Value="{StaticResource ComboBox.Static.Editable.Button.Background}"/>
+                <Setter Property="BorderBrush" TargetName="splitBorder" Value="{StaticResource ComboBox.Static.Editable.Button.Border}"/>
+              </MultiDataTrigger>
+              <Trigger Property="IsMouseOver" Value="true">
+                <Setter Property="Fill" TargetName="arrow" Value="{StaticResource ComboBox.MouseOver.Glyph}"/>
+              </Trigger>
+              <MultiDataTrigger>
+                <MultiDataTrigger.Conditions>
+                  <Condition Binding="{Binding IsMouseOver, RelativeSource={RelativeSource Mode=Self}}" Value="true"/>
+                  <Condition Binding="{Binding IsEditable, RelativeSource={RelativeSource AncestorType={x:Type ComboBox}}}" Value="false"/>
+                </MultiDataTrigger.Conditions>
+              </MultiDataTrigger>
+              <MultiDataTrigger>
+                <MultiDataTrigger.Conditions>
+                  <Condition Binding="{Binding IsMouseOver, RelativeSource={RelativeSource Mode=Self}}" Value="true"/>
+                  <Condition Binding="{Binding IsEditable, RelativeSource={RelativeSource AncestorType={x:Type ComboBox}}}" Value="true"/>
+                </MultiDataTrigger.Conditions>
+                <Setter Property="Background" TargetName="templateRoot" Value="{StaticResource ComboBox.MouseOver.Editable.Background}"/>
+              </MultiDataTrigger>
+              <Trigger Property="IsPressed" Value="true">
+                <Setter Property="Fill" TargetName="arrow" Value="{StaticResource ComboBox.Pressed.Glyph}"/>
+              </Trigger>
+              <MultiDataTrigger>
+                <MultiDataTrigger.Conditions>
+                  <Condition Binding="{Binding IsPressed, RelativeSource={RelativeSource Mode=Self}}" Value="true"/>
+                  <Condition Binding="{Binding IsEditable, RelativeSource={RelativeSource AncestorType={x:Type ComboBox}}}" Value="false"/>
+                </MultiDataTrigger.Conditions>
+              </MultiDataTrigger>
+              <MultiDataTrigger>
+                <MultiDataTrigger.Conditions>
+                  <Condition Binding="{Binding IsPressed, RelativeSource={RelativeSource Mode=Self}}" Value="true"/>
+                  <Condition Binding="{Binding IsEditable, RelativeSource={RelativeSource AncestorType={x:Type ComboBox}}}" Value="true"/>
+                </MultiDataTrigger.Conditions>
+                <Setter Property="Background" TargetName="templateRoot" Value="{StaticResource ComboBox.Pressed.Editable.Background}"/>
+              </MultiDataTrigger>
+              <Trigger Property="IsEnabled" Value="false">
+                <Setter Property="Fill" TargetName="arrow" Value="{StaticResource ComboBox.Disabled.Glyph}"/>
+              </Trigger>
+              <MultiDataTrigger>
+                <MultiDataTrigger.Conditions>
+                  <Condition Binding="{Binding IsEnabled, RelativeSource={RelativeSource Mode=Self}}" Value="false"/>
+                  <Condition Binding="{Binding IsEditable, RelativeSource={RelativeSource AncestorType={x:Type ComboBox}}}" Value="false"/>
+                </MultiDataTrigger.Conditions>
+                <Setter Property="Background" TargetName="templateRoot" Value="{StaticResource ComboBox.Disabled.Background}"/>
+                <Setter Property="BorderBrush" TargetName="templateRoot" Value="{StaticResource ComboBox.Disabled.Border}"/>
+              </MultiDataTrigger>
+              <MultiDataTrigger>
+                <MultiDataTrigger.Conditions>
+                  <Condition Binding="{Binding IsEnabled, RelativeSource={RelativeSource Mode=Self}}" Value="false"/>
+                  <Condition Binding="{Binding IsEditable, RelativeSource={RelativeSource AncestorType={x:Type ComboBox}}}" Value="true"/>
+                </MultiDataTrigger.Conditions>
+                <Setter Property="Background" TargetName="templateRoot" Value="{StaticResource ComboBox.Disabled.Editable.Background}"/>
+                <Setter Property="BorderBrush" TargetName="templateRoot" Value="{StaticResource ComboBox.Disabled.Editable.Border}"/>
+                <Setter Property="Background" TargetName="splitBorder" Value="{StaticResource ComboBox.Disabled.Editable.Button.Background}"/>
+                <Setter Property="BorderBrush" TargetName="splitBorder" Value="{StaticResource ComboBox.Disabled.Editable.Button.Border}"/>
+              </MultiDataTrigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+    <ControlTemplate x:Key="ComboBoxEditableTemplate" TargetType="{x:Type ComboBox}">
+      <Grid x:Name="templateRoot" SnapsToDevicePixels="true">
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition Width="*"/>
+          <ColumnDefinition MinWidth="{DynamicResource {x:Static SystemParameters.VerticalScrollBarWidthKey}}" Width="0"/>
+        </Grid.ColumnDefinitions>
+        <Popup x:Name="PART_Popup" AllowsTransparency="true" Grid.ColumnSpan="2" IsOpen="{Binding IsDropDownOpen, RelativeSource={RelativeSource Mode=TemplatedParent}}" Placement="Bottom" PopupAnimation="{DynamicResource {x:Static SystemParameters.ComboBoxPopupAnimationKey}}">
+          <theme:SystemDropShadowChrome x:Name="shadow" Color="Transparent" MinWidth="{Binding ActualWidth, ElementName=templateRoot}" MaxHeight="{TemplateBinding MaxDropDownHeight}">
+            <Border x:Name="dropDownBorder" Background="{DynamicResource {x:Static SystemColors.WindowBrushKey}}" BorderBrush="{DynamicResource {x:Static SystemColors.WindowFrameBrushKey}}" BorderThickness="1">
+              <ScrollViewer x:Name="DropDownScrollViewer">
+                <Grid x:Name="grid" RenderOptions.ClearTypeHint="Enabled">
+                  <Canvas x:Name="canvas" HorizontalAlignment="Left" Height="0" VerticalAlignment="Top" Width="0">
+                    <Rectangle x:Name="opaqueRect" Fill="{Binding Background, ElementName=dropDownBorder}" Height="{Binding ActualHeight, ElementName=dropDownBorder}" Width="{Binding ActualWidth, ElementName=dropDownBorder}"/>
+                  </Canvas>
+                  <ItemsPresenter x:Name="ItemsPresenter" KeyboardNavigation.DirectionalNavigation="Contained" SnapsToDevicePixels="{TemplateBinding SnapsToDevicePixels}"/>
+                </Grid>
+              </ScrollViewer>
+            </Border>
+          </theme:SystemDropShadowChrome>
+        </Popup>
+        <ToggleButton x:Name="toggleButton" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" Grid.ColumnSpan="2" IsChecked="{Binding IsDropDownOpen, Mode=TwoWay, RelativeSource={RelativeSource Mode=TemplatedParent}}" Style="{StaticResource ComboBoxToggleButton}"/>
+        <Border x:Name="border" Background="{StaticResource TextBox.Static.Background}" Margin="{TemplateBinding BorderThickness}">
+          <TextBox x:Name="PART_EditableTextBox" HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}" IsReadOnly="{Binding IsReadOnly, RelativeSource={RelativeSource Mode=TemplatedParent}}" Margin="{TemplateBinding Padding}" Style="{StaticResource ComboBoxEditableTextBox}" VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}"/>
+        </Border>
+      </Grid>
+      <ControlTemplate.Triggers>
+        <Trigger Property="IsEnabled" Value="false">
+          <Setter Property="Opacity" TargetName="border" Value="0.56"/>
+        </Trigger>
+        <Trigger Property="IsKeyboardFocusWithin" Value="true">
+          <Setter Property="Foreground" Value="Black"/>
+        </Trigger>
+        <Trigger Property="HasDropShadow" SourceName="PART_Popup" Value="true">
+          <Setter Property="Margin" TargetName="shadow" Value="0,0,5,5"/>
+          <Setter Property="Color" TargetName="shadow" Value="#71000000"/>
+        </Trigger>
+        <Trigger Property="HasItems" Value="false">
+          <Setter Property="Height" TargetName="dropDownBorder" Value="95"/>
+        </Trigger>
+        <MultiTrigger>
+          <MultiTrigger.Conditions>
+            <Condition Property="IsGrouping" Value="true"/>
+            <Condition Property="VirtualizingPanel.IsVirtualizingWhenGrouping" Value="false"/>
+          </MultiTrigger.Conditions>
+          <Setter Property="ScrollViewer.CanContentScroll" Value="false"/>
+        </MultiTrigger>
+        <Trigger Property="ScrollViewer.CanContentScroll" SourceName="DropDownScrollViewer" Value="false">
+          <Setter Property="Canvas.Top" TargetName="opaqueRect" Value="{Binding VerticalOffset, ElementName=DropDownScrollViewer}"/>
+          <Setter Property="Canvas.Left" TargetName="opaqueRect" Value="{Binding HorizontalOffset, ElementName=DropDownScrollViewer}"/>
+        </Trigger>
+      </ControlTemplate.Triggers>
+    </ControlTemplate>
+    <ControlTemplate x:Key="ComboBoxTemplate" TargetType="{x:Type ComboBox}">
+      <Grid x:Name="templateRoot" SnapsToDevicePixels="true">
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition Width="*"/>
+          <ColumnDefinition MinWidth="{DynamicResource {x:Static SystemParameters.VerticalScrollBarWidthKey}}" Width="0"/>
+        </Grid.ColumnDefinitions>
+        <Popup x:Name="PART_Popup" AllowsTransparency="true" Grid.ColumnSpan="2" IsOpen="{Binding IsDropDownOpen, Mode=TwoWay, RelativeSource={RelativeSource Mode=TemplatedParent}}" Margin="1" Placement="Bottom" PopupAnimation="{DynamicResource {x:Static SystemParameters.ComboBoxPopupAnimationKey}}">
+          <theme:SystemDropShadowChrome x:Name="shadow" Color="Transparent" MinWidth="{Binding ActualWidth, ElementName=templateRoot}" MaxHeight="{TemplateBinding MaxDropDownHeight}">
+            <Border x:Name="dropDownBorder" Background="{DynamicResource {x:Static SystemColors.WindowBrushKey}}" BorderBrush="{DynamicResource {x:Static SystemColors.WindowFrameBrushKey}}" BorderThickness="1">
+              <ScrollViewer x:Name="DropDownScrollViewer">
+                <Grid x:Name="grid" RenderOptions.ClearTypeHint="Enabled">
+                  <Canvas x:Name="canvas" HorizontalAlignment="Left" Height="0" VerticalAlignment="Top" Width="0">
+                    <Rectangle x:Name="opaqueRect" Fill="{Binding Background, ElementName=dropDownBorder}" Height="{Binding ActualHeight, ElementName=dropDownBorder}" Width="{Binding ActualWidth, ElementName=dropDownBorder}"/>
+                  </Canvas>
+                  <ItemsPresenter x:Name="ItemsPresenter" KeyboardNavigation.DirectionalNavigation="Contained" SnapsToDevicePixels="{TemplateBinding SnapsToDevicePixels}"/>
+                </Grid>
+              </ScrollViewer>
+            </Border>
+          </theme:SystemDropShadowChrome>
+        </Popup>
+        <ToggleButton x:Name="toggleButton" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" Grid.ColumnSpan="2" IsChecked="{Binding IsDropDownOpen, Mode=TwoWay, RelativeSource={RelativeSource Mode=TemplatedParent}}" Style="{StaticResource ComboBoxToggleButton}"/>
+        <ContentPresenter x:Name="contentPresenter" ContentStringFormat="{TemplateBinding SelectionBoxItemStringFormat}" ContentTemplate="{TemplateBinding SelectionBoxItemTemplate}" Content="{TemplateBinding SelectionBoxItem}" ContentTemplateSelector="{TemplateBinding ItemTemplateSelector}" HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" IsHitTestVisible="false" Margin="{TemplateBinding Padding}" SnapsToDevicePixels="{TemplateBinding SnapsToDevicePixels}" VerticalAlignment="{TemplateBinding VerticalContentAlignment}"/>
+      </Grid>
+      <ControlTemplate.Triggers>
+        <Trigger Property="HasDropShadow" SourceName="PART_Popup" Value="true">
+          <Setter Property="Margin" TargetName="shadow" Value="0,0,5,5"/>
+          <Setter Property="Color" TargetName="shadow" Value="#71000000"/>
+        </Trigger>
+        <Trigger Property="HasItems" Value="false">
+          <Setter Property="Height" TargetName="dropDownBorder" Value="95"/>
+        </Trigger>
+        <MultiTrigger>
+          <MultiTrigger.Conditions>
+            <Condition Property="IsGrouping" Value="true"/>
+            <Condition Property="VirtualizingPanel.IsVirtualizingWhenGrouping" Value="false"/>
+          </MultiTrigger.Conditions>
+          <Setter Property="ScrollViewer.CanContentScroll" Value="false"/>
+        </MultiTrigger>
+        <Trigger Property="ScrollViewer.CanContentScroll" SourceName="DropDownScrollViewer" Value="false">
+          <Setter Property="Canvas.Top" TargetName="opaqueRect" Value="{Binding VerticalOffset, ElementName=DropDownScrollViewer}"/>
+          <Setter Property="Canvas.Left" TargetName="opaqueRect" Value="{Binding HorizontalOffset, ElementName=DropDownScrollViewer}"/>
+        </Trigger>
+      </ControlTemplate.Triggers>
+    </ControlTemplate>
+    <Style x:Key="EQComboBoxStyle" TargetType="{x:Type ComboBox}">
+      <Setter Property="FocusVisualStyle" Value="{StaticResource FocusVisual}"/>
+      <Setter Property="Background" Value="{StaticResource ComboBox.Static.Background}"/>
+      <Setter Property="BorderBrush" Value="{StaticResource ComboBox.Static.Border}"/>
+      <Setter Property="Foreground" Value="{DynamicResource {x:Static SystemColors.WindowTextBrushKey}}"/>
+      <Setter Property="BorderThickness" Value="1"/>
+      <Setter Property="ScrollViewer.HorizontalScrollBarVisibility" Value="Auto"/>
+      <Setter Property="ScrollViewer.VerticalScrollBarVisibility" Value="Auto"/>
+      <Setter Property="Padding" Value="6,3,5,3"/>
+      <Setter Property="ScrollViewer.CanContentScroll" Value="true"/>
+      <Setter Property="ScrollViewer.PanningMode" Value="Both"/>
+      <Setter Property="Stylus.IsFlicksEnabled" Value="False"/>
+      <Setter Property="Template" Value="{StaticResource ComboBoxTemplate}"/>
+      <Style.Triggers>
+        <Trigger Property="IsEditable" Value="true">
+          <Setter Property="IsTabStop" Value="false"/>
+          <Setter Property="Padding" Value="2"/>
+          <Setter Property="Template" Value="{StaticResource ComboBoxEditableTemplate}"/>
+        </Trigger>
+      </Style.Triggers>
+    </Style>
+  </Application.Resources>
+</Application>
